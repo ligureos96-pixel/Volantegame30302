@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Escape Room: Doctrina Social</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; text-align: center; background: #2c3e50; color: #2c3e50; padding: 20px; }
+        .container { background: #ecf0f1; max-width: 500px; margin: auto; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .candado { display: none; }
+        .activo { display: block; }
+        .img-reto { width: 100px; height: 100px; margin: 10px; border-radius: 10px; }
+        input { padding: 12px; margin: 15px 0; width: 80%; border: 2px solid #bdc3c7; border-radius: 5px; }
+        button { padding: 10px 25px; cursor: pointer; background: #e67e22; color: white; border: none; border-radius: 5px; font-weight: bold; }
+        .pista-texto { font-size: 0.85em; color: #3498db; margin-top: 10px; cursor: pointer; font-weight: bold; }
+        #temporizador { font-size: 1.5em; font-weight: bold; color: #e74c3c; margin-bottom: 15px; }
+        #admin-btn { margin-top: 30px; font-size: 0.7em; background: transparent; color: #7f8c8d; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="game-box">
+        <div id="temporizador">Tiempo: 30:00</div>
+        <h1>🔍 Archivo DSI</h1>
+
+        <!-- Reto 1 -->
+        <div id="c1" class="candado activo animate__animated animate__fadeIn">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135768.png" class="img-reto" alt="Solidaridad">
+            <p><b>Reto 1:</b> ¿Cómo se llama el principio de ayudarnos unos a otros como hermanos?</p>
+            <input type="text" id="input1" placeholder="Respuesta...">
+            <br>
+            <button onclick="verificar(1, 'SOLIDARIDAD')">Abrir</button>
+            <p class="pista-texto" onclick="this.innerHTML = 'Pista: Empieza con S...'">¿Necesitas una pista?</p>
+        </div>
+
+        <!-- Retos 2, 3, 4 se mantienen igual -->
+        <div id="c2" class="candado animate__animated animate__fadeIn">
+            <img src="https://cdn-icons-png.flaticon.com/512/3256/3256050.png" class="img-reto" alt="Dignidad">
+            <p><b>Reto 2:</b> ¿Qué tiene cada persona por ser hija de Dios?</p>
+            <input type="text" id="input2" placeholder="Respuesta...">
+            <br>
+            <button onclick="verificar(2, 'DIGNIDAD')">Abrir</button>
+            <p class="pista-texto" onclick="this.innerHTML = 'Pista: Empieza con D...'">¿Necesitas una pista?</p>
+        </div>
+
+        <div id="c3" class="candado animate__animated animate__fadeIn">
+            <img src="https://cdn-icons-png.flaticon.com/512/2659/2659067.png" class="img-reto" alt="Ecología">
+            <p><b>Reto 3:</b> ¿Cómo se llama el cuidado de nuestro mundo y recursos naturales?</p>
+            <input type="text" id="input3" placeholder="Respuesta...">
+            <br>
+            <button onclick="verificar(3, 'ECOLOGIA')">Abrir</button>
+            <p class="pista-texto" onclick="this.innerHTML = 'Pista: Relacionado con la naturaleza (E...)'">¿Necesitas una pista?</p>
+        </div>
+
+        <div id="c4" class="candado animate__animated animate__fadeIn">
+            <img src="https://cdn-icons-png.flaticon.com/512/2070/2070631.png" class="img-reto" alt="Justicia">
+            <p><b>Reto 4:</b> ¿Qué principio busca que todos tengan lo necesario para vivir bien?</p>
+            <input type="text" id="input4" placeholder="Respuesta...">
+            <br>
+            <button onclick="verificar(4, 'JUSTICIA')">Abrir</button>
+            <p class="pista-texto" onclick="this.innerHTML = 'Pista: Se representa con una balanza.'">¿Necesitas una pista?</p>
+        </div>
+
+        <div id="final" style="display:none;" class="animate__animated animate__zoomIn">
+            <h2>🎉 ¡Escapaste del Archivo!</h2>
+            <img src="https://cdn-icons-png.flaticon.com/512/7518/7518748.png" style="width:150px;">
+        </div>
+
+        <button id="admin-btn" onclick="modoAdmin()">Acceso Admin</button>
+    </div>
+
+    <script>
+        let tiempoRestante = 1800; // 30 minutos en segundos
+        const timerDisplay = document.getElementById('temporizador');
+
+        const countdown = setInterval(() => {
+            tiempoRestante--;
+            let min = Math.floor(tiempoRestante / 60);
+            let seg = tiempoRestante % 60;
+            timerDisplay.innerHTML = `Tiempo: ${min.toString().padStart(2, '0')}:${seg.toString().padStart(2, '0')}`;
+            
+            if (tiempoRestante <= 0) {
+                clearInterval(countdown);
+                document.getElementById('game-box').innerHTML = `<h2>⏳ ¡Se acabó el tiempo!</h2><p>No lograste escapar.</p><button onclick="location.reload()">Intentar de nuevo</button>`;
+            }
+        }, 1000);
+
+        function verificar(num, respuestaCorrecta) {
+            let valor = document.getElementById('input' + num).value.trim().toUpperCase();
+            if (valor === respuestaCorrecta) {
+                document.getElementById('c' + num).style.display = 'none';
+                if (num < 4) {
+                    document.getElementById('c' + (num + 1)).style.display = 'block';
+                } else {
+                    clearInterval(countdown); // Detiene el tiempo al ganar
+                    document.getElementById('final').style.display = 'block';
+                }
+            } else {
+                let box = document.getElementById('game-box');
+                box.classList.add('animate__animated', 'animate__shakeX');
+                setTimeout(() => { box.classList.remove('animate__shakeX'); }, 1000);
+            }
+        }
+
+        function modoAdmin() {
+            let pass = prompt("Contraseña de Admin:");
+            if (pass === "nairda123") alert("Clave: SOLIDARIDAD, DIGNIDAD, ECOLOGIA, JUSTICIA");
+        }
+    </script>
+</body>
+</html>
